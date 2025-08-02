@@ -6,21 +6,50 @@ function TicketDetail() {
   const [ticket, setTicket] = useState(null);
 
   useEffect(() => {
-<<<<<<< HEAD
-    fetch(http://localhost:5000/ticket/${id})
-=======
     fetch(`http://localhost:5000/ticket/${id}`)
->>>>>>> 884dd179e6e7c0dc0b51660098218d17e810882a
       .then((res) => res.json())
       .then((data) => setTicket(data));
   }, [id]);
 
-  if (!ticket) return <div>Loading...</div>;
+  const containerStyle = {
+    width: "500px",
+    margin: "30px auto",
+    padding: "20px",
+    border: "1px solid #ccc",
+    borderRadius: "6px",
+    backgroundColor: "#fefefe",
+  };
+
+  const labelStyle = {
+    fontWeight: "bold",
+    marginTop: "10px",
+  };
+
+  if (!ticket) {
+    return (
+      <div style={{ textAlign: "center", marginTop: "40px" }}>Loading...</div>
+    );
+  }
 
   return (
-    <div>
+    <div style={containerStyle}>
       <h2>{ticket.title}</h2>
+      <p style={labelStyle}>Description:</p>
       <p>{ticket.description}</p>
+
+      {ticket.status && (
+        <>
+          <p style={labelStyle}>Status:</p>
+          <p>{ticket.status}</p>
+        </>
+      )}
+
+      {ticket.created_at && (
+        <>
+          <p style={labelStyle}>Created At:</p>
+          <p>{ticket.created_at}</p>
+        </>
+      )}
     </div>
   );
 }
