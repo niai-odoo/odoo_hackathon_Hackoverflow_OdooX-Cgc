@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head><title>Dashboard</title></head>
+<body>
+  <h2>Welcome, {{ user.username }}</h2>
+  <a href="/create_ticket">Create Ticket</a> | <a href="/logout">Logout</a>
+  <form method="GET">
+    <input type="text" name="search" placeholder="Search subject">
+    <select name="status">
+      <option value="">All</option>
+      <option value="Open">Open</option>
+      <option value="In Progress">In Progress</option>
+      <option value="Resolved">Resolved</option>
+      <option value="Closed">Closed</option>
+    </select>
+    <button type="submit">Filter</button>
+  </form>
+  <table border="1">
+    <tr><th>Subject</th><th>Status</th><th>Category</th><th>Actions</th></tr>
+    {% for t in tickets %}
+      <tr>
+        <td>{{ t.subject }}</td>
+        <td>{{ t.status }}</td>
+        <td>{{ t.category }}</td>
+        <td><a href="/ticket/{{ t.id }}">View</a>{% if user.role!='user' %} | <a href="/update_ticket/{{ t.id }}">Update</a>{% endif %}</td>
+      </tr>
+    {% endfor %}
+  </table>
+</body>
+</html>

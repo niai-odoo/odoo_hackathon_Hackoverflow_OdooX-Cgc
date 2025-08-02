@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head><title>Update Ticket</title></head>
+<body>
+  <h2>Update Ticket: {{ ticket.subject }}</h2>
+  <form method="POST">
+    <select name="status">
+      <option value="Open" {% if ticket.status=='Open' %}selected{% endif %}>Open</option>
+      <option value="In Progress" {% if ticket.status=='In Progress' %}selected{% endif %}>In Progress</option>
+      <option value="Resolved" {% if ticket.status=='Resolved' %}selected{% endif %}>Resolved</option>
+      <option value="Closed" {% if ticket.status=='Closed' %}selected{% endif %}>Closed</option>
+    </select><br>
+    <button type="submit">Update</button>
+  </form>
+</body>
+</html>

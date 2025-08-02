@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head><title>Manage Categories</title></head>
+<body>
+  <h2>Manage Categories</h2>
+  <form method="POST">
+    <input type="text" name="name" placeholder="Category name" required>
+    <button type="submit">Add</button>
+  </form>
+  <ul>
+    {% for c in categories %}
+      <li>{{ c.name }}</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>

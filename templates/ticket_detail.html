@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head><title>Ticket Detail</title></head>
+<body>
+  <h2>{{ ticket.subject }} - {{ ticket.status }}</h2>
+  <p>{{ ticket.description }}</p>
+  <h3>Comments</h3>
+  <ul>
+    {% for c in comments %}
+      <li>{{ c.content }} ({{ c.created_at }})</li>
+    {% endfor %}
+  </ul>
+  <form method="POST">
+    <textarea name="content" placeholder="Add comment" required></textarea><br>
+    <button type="submit">Add Comment</button>
+  </form>
+</body>
+</html>
