@@ -17,8 +17,26 @@ function Register() {
     alert(data.message || "Registration done");
   };
 
+  const containerStyle = {
+    width: "400px",
+    margin: "40px auto",
+    padding: "20px",
+    border: "1px solid #ccc",
+    borderRadius: "8px",
+    backgroundColor: "#fafafa",
+  };
+
+  const inputStyle = {
+    display: "block",
+    width: "100%",
+    marginBottom: "12px",
+    padding: "8px",
+    border: "1px solid #ccc",
+    borderRadius: "4px",
+  };
+
   return (
-    <form onSubmit={handleRegister}>
+    <form onSubmit={handleRegister} style={containerStyle}>
       <h2>Register</h2>
       <input
         name="name"
@@ -26,6 +44,7 @@ function Register() {
         onChange={handleChange}
         placeholder="Name"
         required
+        style={inputStyle}
       />
       <input
         name="email"
@@ -33,6 +52,7 @@ function Register() {
         onChange={handleChange}
         placeholder="Email"
         required
+        style={inputStyle}
       />
       <input
         name="password"
@@ -41,8 +61,11 @@ function Register() {
         onChange={handleChange}
         placeholder="Password"
         required
+        style={inputStyle}
       />
-      <button type="submit">Register</button>
+      <button type="submit" style={{ ...inputStyle, cursor: "pointer" }}>
+        Register
+      </button>
     </form>
   );
 }
