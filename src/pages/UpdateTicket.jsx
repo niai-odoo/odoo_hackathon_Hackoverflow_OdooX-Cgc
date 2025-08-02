@@ -6,7 +6,7 @@ function UpdateTicket() {
   const [form, setForm] = useState({ title: "", description: "" });
 
   useEffect(() => {
-    fetch(`http://localhost:5000/ticket/${id}`)
+    fetch(http://localhost:5000/ticket/${id})
       .then((res) => res.json())
       .then((data) =>
         setForm({ title: data.title, description: data.description })
@@ -18,7 +18,7 @@ function UpdateTicket() {
 
   const handleUpdate = async (e) => {
     e.preventDefault();
-    const res = await fetch(`http://localhost:5000/update_ticket/${id}`, {
+    const res = await fetch(http://localhost:5000/update_ticket/${id}, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(form),
