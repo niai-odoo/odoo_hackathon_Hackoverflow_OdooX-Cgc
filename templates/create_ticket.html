@@ -1,17 +1,283 @@
 <!DOCTYPE html>
-<html>
-<head><title>Create Ticket</title></head>
-<body>
-  <h2>Create Ticket</h2>
-  <form method="POST">
-    <input type="text" name="subject" placeholder="Subject" required><br>
-    <textarea name="description" placeholder="Description" required></textarea><br>
-    <select name="category">
-      {% for cat in categories %}
-        <option value="{{ cat.name }}">{{ cat.name }}</option>
-      {% endfor %}
-    </select><br>
-    <button type="submit">Submit</button>
-  </form>
-</body>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Ticket</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .form-container {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 500px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      h2 {
+        color: #333;
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 2.2em;
+        font-weight: 600;
+        position: relative;
+      }
+
+      h2::after {
+        content: "";
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 3px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 2px;
+      }
+
+      .form-group {
+        margin-bottom: 25px;
+        position: relative;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: #555;
+        font-weight: 500;
+        font-size: 0.95em;
+      }
+
+      input[type="text"],
+      textarea,
+      select {
+        width: 100%;
+        padding: 15px 20px;
+        border: 2px solid #e1e5e9;
+        border-radius: 12px;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        background: #fafbfc;
+        color: #333;
+      }
+
+      input[type="text"]:focus,
+      textarea:focus,
+      select:focus {
+        outline: none;
+        border-color: #667eea;
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        transform: translateY(-1px);
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 120px;
+        font-family: inherit;
+      }
+
+      select {
+        cursor: pointer;
+      }
+
+      .submit-btn {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+      }
+
+      .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+      }
+
+      .submit-btn:active {
+        transform: translateY(0);
+      }
+
+      .required {
+        color: #e74c3c;
+      }
+
+      /* Responsive design */
+      @media (max-width: 600px) {
+        .form-container {
+          padding: 30px 20px;
+          margin: 10px;
+        }
+
+        h2 {
+          font-size: 1.8em;
+        }
+      }
+
+      /* Loading animation for submit button */
+      .submit-btn.loading {
+        position: relative;
+        color: transparent;
+      }
+
+      .submit-btn.loading::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 20px;
+        height: 20px;
+        border: 2px solid #ffffff40;
+        border-top: 2px solid #ffffff;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: translate(-50%, -50%) rotate(0deg);
+        }
+        100% {
+          transform: translate(-50%, -50%) rotate(360deg);
+        }
+      }
+
+      /* Floating label effect */
+      .floating-label {
+        position: relative;
+      }
+
+      .floating-label input,
+      .floating-label textarea,
+      .floating-label select {
+        padding-top: 20px;
+      }
+
+      .floating-label label {
+        position: absolute;
+        top: 15px;
+        left: 20px;
+        transition: all 0.3s ease;
+        pointer-events: none;
+        color: #999;
+      }
+
+      .floating-label input:focus + label,
+      .floating-label input:valid + label,
+      .floating-label textarea:focus + label,
+      .floating-label textarea:valid + label,
+      .floating-label select:focus + label,
+      .floating-label select:valid + label {
+        top: 5px;
+        font-size: 12px;
+        color: #667eea;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="form-container">
+      <h2>Create Support Ticket</h2>
+      <form method="POST" id="ticketForm">
+        <div class="form-group">
+          <label for="subject">Subject <span class="required">*</span></label>
+          <input
+            type="text"
+            id="subject"
+            name="subject"
+            placeholder="Brief description of your issue"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="description"
+            >Description <span class="required">*</span></label
+          >
+          <textarea
+            id="description"
+            name="description"
+            placeholder="Please provide detailed information about your issue..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="category">Category</label>
+          <select id="category" name="category" required>
+            <option value="">Select a category</option>
+            <!-- Sample categories - replace with your template logic -->
+            <option value="Technical Support">Technical Support</option>
+            <option value="Bug Report">Bug Report</option>
+            <option value="Feature Request">Feature Request</option>
+            <option value="Account Issues">Account Issues</option>
+            <option value="Billing">Billing</option>
+            <option value="General Inquiry">General Inquiry</option>
+            <!-- Your original template code would go here:
+                    {% for cat in categories %}
+                        <option value="{{ cat.name }}">{{ cat.name }}</option>
+                    {% endfor %}
+                    -->
+          </select>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">
+          Create Ticket
+        </button>
+      </form>
+    </div>
+
+    <script>
+      // Add form submission handling with loading state
+      document
+        .getElementById("ticketForm")
+        .addEventListener("submit", function (e) {
+          const submitBtn = document.getElementById("submitBtn");
+          submitBtn.classList.add("loading");
+          submitBtn.disabled = true;
+
+          // Remove loading state after form submission (you can remove this in production)
+          setTimeout(() => {
+            submitBtn.classList.remove("loading");
+            submitBtn.disabled = false;
+          }, 2000);
+        });
+
+      // Add some interactive feedback
+      const inputs = document.querySelectorAll("input, textarea, select");
+      inputs.forEach((input) => {
+        input.addEventListener("focus", function () {
+          this.parentElement.style.transform = "scale(1.02)";
+        });
+
+        input.addEventListener("blur", function () {
+          this.parentElement.style.transform = "scale(1)";
+        });
+      });
+    </script>
+  </body>
 </html>

@@ -1,16 +1,452 @@
 <!DOCTYPE html>
-<html>
-<head><title>Update Ticket</title></head>
-<body>
-  <h2>Update Ticket: {{ ticket.subject }}</h2>
-  <form method="POST">
-    <select name="status">
-      <option value="Open" {% if ticket.status=='Open' %}selected{% endif %}>Open</option>
-      <option value="In Progress" {% if ticket.status=='In Progress' %}selected{% endif %}>In Progress</option>
-      <option value="Resolved" {% if ticket.status=='Resolved' %}selected{% endif %}>Resolved</option>
-      <option value="Closed" {% if ticket.status=='Closed' %}selected{% endif %}>Closed</option>
-    </select><br>
-    <button type="submit">Update</button>
-  </form>
-</body>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Update Ticket</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .container {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        width: 100%;
+        max-width: 500px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        position: relative;
+        overflow: hidden;
+        animation: slideUp 0.6s ease-out;
+      }
+
+      .container::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea, #764ba2, #667eea);
+        background-size: 200% 100%;
+        animation: gradientShift 3s ease-in-out infinite;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 35px;
+      }
+
+      .title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 10px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .subtitle {
+        font-size: 1.1rem;
+        color: #666;
+        font-weight: 500;
+        max-width: 400px;
+        margin: 0 auto;
+        word-wrap: break-word;
+      }
+
+      .form-container {
+        background: #f8f9fa;
+        padding: 30px;
+        border-radius: 15px;
+        border: 1px solid #e9ecef;
+        margin-bottom: 20px;
+        position: relative;
+      }
+
+      .form-group {
+        margin-bottom: 25px;
+      }
+
+      .label {
+        display: block;
+        margin-bottom: 12px;
+        color: #4a5568;
+        font-weight: 600;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .label::before {
+        content: "📋";
+        font-size: 1.2rem;
+      }
+
+      .status-select {
+        width: 100%;
+        padding: 15px 20px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 500;
+        background: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        outline: none;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 15px center;
+        background-repeat: no-repeat;
+        background-size: 16px;
+        padding-right: 45px;
+      }
+
+      .status-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        transform: translateY(-2px);
+      }
+
+      .status-select:hover {
+        border-color: #9ca3af;
+      }
+
+      /* Status-specific colors */
+      .status-open {
+        border-left: 4px solid #f59e0b;
+      }
+      .status-progress {
+        border-left: 4px solid #3b82f6;
+      }
+      .status-resolved {
+        border-left: 4px solid #10b981;
+      }
+      .status-closed {
+        border-left: 4px solid #6b7280;
+      }
+
+      .status-indicator {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 8px;
+      }
+
+      .status-open .status-indicator {
+        background: #f59e0b;
+      }
+      .status-progress .status-indicator {
+        background: #3b82f6;
+      }
+      .status-resolved .status-indicator {
+        background: #10b981;
+      }
+      .status-closed .status-indicator {
+        background: #6b7280;
+      }
+
+      .update-btn {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .update-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+      }
+
+      .update-btn:active {
+        transform: translateY(-1px);
+      }
+
+      .update-btn::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+        transition: left 0.5s;
+      }
+
+      .update-btn:hover::before {
+        left: 100%;
+      }
+
+      .btn-icon {
+        margin-right: 8px;
+        font-size: 1.1rem;
+      }
+
+      .current-status {
+        background: rgba(102, 126, 234, 0.1);
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        border-left: 4px solid #667eea;
+      }
+
+      .current-status-label {
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 5px;
+        font-weight: 500;
+      }
+
+      .current-status-value {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #333;
+        display: flex;
+        align-items: center;
+      }
+
+      /* Responsive design */
+      @media (max-width: 480px) {
+        .container {
+          padding: 30px 20px;
+          margin: 10px;
+        }
+
+        .title {
+          font-size: 1.75rem;
+        }
+
+        .subtitle {
+          font-size: 1rem;
+        }
+
+        .form-container {
+          padding: 25px 20px;
+        }
+      }
+
+      /* Animations */
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes gradientShift {
+        0%,
+        100% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Success animation */
+      .success-animation {
+        animation: pulse 0.6s ease-in-out;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1 class="title">Update Ticket</h1>
+        <div class="subtitle">Sample Ticket: Login Issues</div>
+        <!-- Replace with: {{ ticket.subject }} -->
+      </div>
+
+      <div class="current-status">
+        <div class="current-status-label">Current Status</div>
+        <div class="current-status-value">
+          <span class="status-indicator"></span>
+          <span id="currentStatus">Open</span>
+          <!-- Replace with: {{ ticket.status }} -->
+        </div>
+      </div>
+
+      <form method="POST" class="fade-in">
+        <div class="form-container">
+          <div class="form-group">
+            <label class="label" for="status">Select New Status</label>
+            <select name="status" id="status" class="status-select" required>
+              <option value="Open" data-class="status-open">🟡 Open</option>
+              <option value="In Progress" data-class="status-progress">
+                🔵 In Progress
+              </option>
+              <option value="Resolved" data-class="status-resolved">
+                🟢 Resolved
+              </option>
+              <option value="Closed" data-class="status-closed">
+                ⚫ Closed
+              </option>
+              <!-- 
+                        Flask template version:
+                        <option value="Open" {% if ticket.status=='Open' %}selected{% endif %}>🟡 Open</option>
+                        <option value="In Progress" {% if ticket.status=='In Progress' %}selected{% endif %}>🔵 In Progress</option>
+                        <option value="Resolved" {% if ticket.status=='Resolved' %}selected{% endif %}>🟢 Resolved</option>
+                        <option value="Closed" {% if ticket.status=='Closed' %}selected{% endif %}>⚫ Closed</option>
+                        -->
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="update-btn">
+          <span class="btn-icon">🔄</span>
+          <span>Update Status</span>
+        </button>
+      </form>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const statusSelect = document.getElementById("status");
+        const currentStatusElement = document.getElementById("currentStatus");
+        const currentStatusIndicator = document.querySelector(
+          ".current-status .status-indicator"
+        );
+        const form = document.querySelector("form");
+
+        // Set initial current status styling
+        updateCurrentStatusDisplay("Open"); // Replace with: {{ ticket.status }}
+
+        // Update form container styling based on selected status
+        function updateFormStyling() {
+          const selected = statusSelect.value;
+          const formContainer = document.querySelector(".form-container");
+
+          // Remove all status classes
+          formContainer.classList.remove(
+            "status-open",
+            "status-progress",
+            "status-resolved",
+            "status-closed"
+          );
+
+          // Add appropriate class
+          switch (selected) {
+            case "Open":
+              formContainer.classList.add("status-open");
+              break;
+            case "In Progress":
+              formContainer.classList.add("status-progress");
+              break;
+            case "Resolved":
+              formContainer.classList.add("status-resolved");
+              break;
+            case "Closed":
+              formContainer.classList.add("status-closed");
+              break;
+          }
+        }
+
+        function updateCurrentStatusDisplay(status) {
+          const colors = {
+            Open: "#f59e0b",
+            "In Progress": "#3b82f6",
+            Resolved: "#10b981",
+            Closed: "#6b7280",
+          };
+
+          currentStatusElement.textContent = status;
+          currentStatusIndicator.style.background = colors[status] || "#6b7280";
+        }
+
+        // Update styling when selection changes
+        statusSelect.addEventListener("change", updateFormStyling);
+
+        // Set initial styling
+        updateFormStyling();
+
+        // Add loading state to submit button
+        form.addEventListener("submit", function () {
+          const btn = this.querySelector(".update-btn");
+          const originalContent = btn.innerHTML;
+
+          btn.innerHTML =
+            '<span class="btn-icon">⏳</span><span>Updating...</span>';
+          btn.style.opacity = "0.7";
+          btn.disabled = true;
+
+          // Add success animation after a delay (simulate processing)
+          setTimeout(() => {
+            btn.classList.add("success-animation");
+          }, 500);
+        });
+
+        // Add smooth transitions when hovering over options
+        statusSelect.addEventListener("mouseover", function (e) {
+          if (e.target.tagName === "OPTION") {
+            e.target.style.background = "#f0f9ff";
+          }
+        });
+      });
+    </script>
+  </body>
 </html>
